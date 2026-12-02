@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/colors.dart';
 import 'package:skwer/skwer/game.dart';
 import 'package:skwer/util/game_counter.dart';

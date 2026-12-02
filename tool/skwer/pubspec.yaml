@@ -11,5 +11,6 @@ dependencies:
   console: ^4.1.0
   glob: ^2.0.2
 
+  path: any
 executables:
   skwer:

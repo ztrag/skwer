@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/skwer/game_widget.dart' as s;
 import 'package:skwer/tetris/game_widget.dart' as t;
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:fullscreen_window/fullscreen_window.dart';
 
@@ -11,11 +11,7 @@ class FastKeyEvent {
   FastKeyEvent(this.type, this.logicalKey);
 }
 
-enum FastKeyEventType {
-  down,
-  repeat,
-  up,
-}
+enum FastKeyEventType { down, repeat, up }
 
 typedef FastKeyEventCallback = KeyEventResult Function(FastKeyEvent event);
 
@@ -27,28 +23,30 @@ class FastKeyFocusController {
   Duration? getKeyDownTime(LogicalKeyboardKey key) => _downKeys[key];
 
   KeyEventResult _onKeyEvent(
-      KeyEvent event, State state, FastKeyEventCallback onKeyEvent) {
+    KeyEvent event,
+    State state,
+    FastKeyEventCallback onKeyEvent,
+  ) {
     if (event is KeyDownEvent) {
       _downKeys[event.logicalKey] = event.timeStamp;
-      if (Platform.isWindows &&
-          (_downKeys[LogicalKeyboardKey.altLeft] != null ||
-              _downKeys[LogicalKeyboardKey.altRight] != null) &&
-          event.logicalKey == LogicalKeyboardKey.enter) {
+      if (_isFullscreenToggleKey(event)) {
         isFullscreen = !isFullscreen;
         FullScreenWindow.setFullScreen(isFullscreen);
         return KeyEventResult.handled;
       }
 
-      final result =
-          onKeyEvent(FastKeyEvent(FastKeyEventType.down, event.logicalKey));
+      final result = onKeyEvent(
+        FastKeyEvent(FastKeyEventType.down, event.logicalKey),
+      );
       if (result == KeyEventResult.handled) {
         _startRepeatTicker(event, state, onKeyEvent);
       }
       return result;
     } else if (event is KeyUpEvent) {
       _downKeys.remove(event.logicalKey);
-      final result =
-          onKeyEvent(FastKeyEvent(FastKeyEventType.up, event.logicalKey));
+      final result = onKeyEvent(
+        FastKeyEvent(FastKeyEventType.up, event.logicalKey),
+      );
       return result;
     } else if (event is KeyRepeatEvent) {
       return KeyEventResult.ignored;
@@ -57,7 +55,10 @@ class FastKeyFocusController {
   }
 
   void _startRepeatTicker(
-      KeyDownEvent event, State state, FastKeyEventCallback onKeyEvent) async {
+    KeyDownEvent event,
+    State state,
+    FastKeyEventCallback onKeyEvent,
+  ) async {
     await Future.delayed(const Duration(milliseconds: 200));
     while (true) {
       await Future.delayed(const Duration(milliseconds: 50));
@@ -69,6 +70,17 @@ class FastKeyFocusController {
       }
       onKeyEvent(FastKeyEvent(FastKeyEventType.repeat, event.logicalKey));
     }
+  }
+
+  bool _isFullscreenToggleKey(KeyEvent event) {
+    if (Platform.isWindows) {
+      return (_downKeys[LogicalKeyboardKey.altLeft] != null ||
+              _downKeys[LogicalKeyboardKey.altRight] != null) &&
+          event.logicalKey == LogicalKeyboardKey.enter;
+    } else if (Platform.isLinux) {
+      return event.logicalKey == LogicalKeyboardKey.f11;
+    }
+    return false;
   }
 }
 

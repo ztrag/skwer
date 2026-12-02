@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/tetris/game.dart';
 import 'package:skwer/tetris/level.dart';
 import 'package:skwer/util/game_counter.dart';

@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/colors.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/skwer/game_props.dart';

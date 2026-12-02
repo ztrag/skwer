@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as path;
 
 void copyDirectory(Directory source, Directory destination) {
-  source.listSync(recursive: false).forEach((var entity) {
+  source.listSync(recursive: false).forEach((entity) {
     if (entity is Directory) {
       var newDirectory = Directory(
           path.join(destination.absolute.path, path.basename(entity.path)));

@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/tetris/game_board.dart';
 import 'package:skwer/tetris/game_props.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
@@ -143,7 +143,8 @@ class Game {
     if (event.logicalKey == LogicalKeyboardKey.arrowLeft ||
         event.logicalKey == LogicalKeyboardKey.arrowRight) {
       _onArrowHorizontal(
-          event.logicalKey == LogicalKeyboardKey.arrowLeft ? -1 : 1);
+        event.logicalKey == LogicalKeyboardKey.arrowLeft ? -1 : 1,
+      );
       return KeyEventResult.handled;
     }
 
@@ -162,7 +163,7 @@ class Game {
         event.type == FastKeyEventType.down) {
       props.prefs.isDropHintEnabled = !props.prefs.isDropHintEnabled;
       _updateTetraminoDropHint();
-     return KeyEventResult.handled;
+      return KeyEventResult.handled;
     }
 
     return KeyEventResult.ignored;
@@ -182,10 +183,11 @@ class Game {
     _rotateTetramino();
     if (isRepeat) {
       if (_nextStepTime != null) {
-        _nextStepTime = _nextStepTime! -
+        _nextStepTime =
+            _nextStepTime! -
             Duration(
-                milliseconds:
-                    props.level.value.stepDuration.inMilliseconds ~/ 2);
+              milliseconds: props.level.value.stepDuration.inMilliseconds ~/ 2,
+            );
       }
     }
   }
@@ -464,8 +466,9 @@ class Game {
       return rotated;
     }
 
-    for (final wallKickTest
-        in tetramino.tetramino.wallKickTests(tetramino.rotation)) {
+    for (final wallKickTest in tetramino.tetramino.wallKickTests(
+      tetramino.rotation,
+    )) {
       final translated = rotated.translate(wallKickTest.x, wallKickTest.y);
       if (_isValidPosition(translated)) {
         return translated;
@@ -487,7 +490,8 @@ class Game {
     while (true) {
       for (final lowTile in low.entries) {
         if (lowTile.value + i + 1 == props.numTilesY ||
-            props.tiles[TileIndex(lowTile.key, lowTile.value + i + 1)]!
+            props
+                .tiles[TileIndex(lowTile.key, lowTile.value + i + 1)]!
                 .isOccupied) {
           return i;
         }

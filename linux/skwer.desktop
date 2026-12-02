@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Skwer
+Comment=Play a game
+Exec=/home/ztrag/Projects/skwer/build/linux/x64/release/bundle/skwer
+Icon=/home/ztrag/Projects/skwer/linux/app_icon_264.png
+Terminal=false
+Categories=Game;
+StartupWMClass=org.ztrag.skwer

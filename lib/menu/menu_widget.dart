@@ -1,7 +1,11 @@
+import 'dart:io';
 import 'dart:math';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:skwer/games.dart';
 import 'package:skwer/menu/menu.dart';
 import 'package:skwer/menu/menu_background.dart';
@@ -25,13 +29,47 @@ class _MenuWidgetState extends State<MenuWidget> {
   final FocusScopeNode focusScopeNode = FocusScopeNode();
   late final CommandLineController commandLineController =
       CommandLineController(
-    Games.values
-        .map((game) =>
-            Command(game.name, () => widget.menuSelection.value = game))
-        .toList(),
+    []
+        // Games.values
+    //     .map((game) =>
+    //         Command(game.name, () => widget.menuSelection.value = game))
+    //     .toList(),
   );
+  final GlobalKey _key = GlobalKey();
 
   Point<int>? bgAnchor;
+
+  Uint8List? _pngBytes;
+
+  Future<void> _captureWidget() async {
+    // 1. Ensure the current frame has finished painting
+    await WidgetsBinding.instance.endOfFrame;
+
+    // 2. Find the RenderRepaintBoundary using the GlobalKey
+    final boundary = _key.currentContext?.findRenderObject()
+    as RenderRepaintBoundary?;
+    print('boundary $boundary');
+    if (boundary == null) return;
+
+    // 3. Convert to a ui.Image (pixelRatio: 3.0 produces a sharp, high-DPI image)
+    final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+
+    // 4. Encode the image into PNG bytes
+    final ByteData? byteData =
+    await image.toByteData(format: ui.ImageByteFormat.png);
+
+    print('bytedata $byteData');
+    if (byteData != null) {
+        _pngBytes = byteData.buffer.asUint8List();
+        final dir = await getApplicationDocumentsDirectory();
+        final file = File('${dir.path}/capture.png');
+        await file.writeAsBytes(_pngBytes!);
+        print(file.path);
+    }
+  }
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -74,36 +112,39 @@ class _MenuWidgetState extends State<MenuWidget> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      const MenuBackground(),
-                      ValueListenableBuilder(
-                        valueListenable: menu.props.numTiles,
-                        builder: (_, numTiles, __) {
-                          return Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: List.generate(
-                              numTiles.y,
-                              (y) => Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: List.generate(
-                                  numTiles.x,
-                                  (x) => _buildTile(x, y, tileSize),
+                  child: RepaintBoundary(
+                    key: _key,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        const MenuBackground(),
+                        ValueListenableBuilder(
+                          valueListenable: menu.props.numTiles,
+                          builder: (_, numTiles, __) {
+                            return Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: List.generate(
+                                numTiles.y,
+                                (y) => Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: List.generate(
+                                    numTiles.x,
+                                    (x) => _buildTile(x, y, tileSize),
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                      ),
-                      Positioned(
-                        left: Platform.isMobile ? null : 20,
-                        top: Platform.isMobile ? null : 20,
-                        right: Platform.isMobile ? 20 : null,
-                        bottom: Platform.isMobile ? 20 : null,
-                        child: CommandLine(controller: commandLineController),
-                      ),
-                    ],
+                            );
+                          },
+                        ),
+                        Positioned(
+                          left: Platform.isMobile ? null : 20,
+                          top: Platform.isMobile ? null : 20,
+                          right: Platform.isMobile ? 20 : null,
+                          bottom: Platform.isMobile ? 20 : null,
+                          child: CommandLine(controller: commandLineController),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -133,6 +174,10 @@ class _MenuWidgetState extends State<MenuWidget> {
   }
 
   KeyEventResult _onKeyEvent(FastKeyEvent event) {
+    if (event.logicalKey == LogicalKeyboardKey.keyP && event.type == FastKeyEventType.down) {
+      _captureWidget();
+    }
+
     final dir = MoveArrows.getDir(event);
     if (dir != null) {
       menu.props.bgAnchor = Point(

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:skwer/colors.dart';
 
@@ -17,19 +18,16 @@ class MenuBackground extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: RadialGradient(
           radius: radius,
-          stops: const [0.3, 0.6, 1],
+          stops: const [0.3, 0.75, 1],
           colors: [
             Color.lerp(
-              Color.lerp(color, skBlue, 0.2)!,
+              Color.lerp(color, skRed, 0.2)!,
               skBlack,
               0.5,
             )!,
-            Color.lerp(
-              Color.lerp(color, skBlue, 0.5)!,
-              skBlack,
-              0.6,
-            )!,
-            Color.lerp(color, skBlack, 0.85)!,
+            Colors.transparent,
+            Colors.transparent,
+            // Color.lerp(color, skBlack, 0.85)!,
           ],
         ),
       ),

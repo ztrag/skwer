@@ -96,8 +96,8 @@ vec4 tiles(vec2 pos, vec2 size, float brightness, float flash) {
     }
 
     float d = 0.005;// Tile distance from vertex
-    float dr = 0.01;// Tile random distance from vertex
-    float sm = 1.2 / u_density;// Smoothing factor
+    float dr = 0.005;// Tile random distance from vertex
+    float sm = 1.0 / u_density;// Smoothing factor
     float smn = sm / size.x;
     vec3 color = vec3(0.0, 0.0, 0.0);
     float b = 0.0;

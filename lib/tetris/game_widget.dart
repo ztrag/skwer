@@ -218,12 +218,16 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                         valueListenable: game.props.tilePainter,
                         builder: (context, value, child) => Positioned(
                           left:
-                              ((size.width - (numTilesX - 0.5) * tileSize) ~/ 2)
-                                  .toDouble(),
-                          top:
-                              ((size.height - (numTilesY - 0.5) * tileSize) ~/
+                              ((constraints.maxWidth -
+                                          (numTilesX * tileSize).toDouble()) /
                                       2)
-                                  .toDouble(),
+                                  .roundToDouble(),
+                          top:
+                              ((constraints.maxHeight -
+                                          kTopPanelHeight -
+                                          (numTilesY * tileSize).toDouble()) /
+                                      2)
+                                  .roundToDouble(),
                           child: Column(
                             children: [
                               const SizedBox(height: kTopPanelHeight),

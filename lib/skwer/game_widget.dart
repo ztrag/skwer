@@ -1,7 +1,8 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:skwer/mosaic/mosaic_tile_board.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/skwer/game.dart';
 import 'package:skwer/skwer/game_background.dart';
@@ -61,9 +62,10 @@ class _GameWidgetState extends State<GameWidget> {
     final mediaQueryData = MediaQuery.of(context);
     final mediaSize = mediaQueryData.size;
     final size = Size(
-        mediaSize.width,
-        mediaSize.height -
-            (Platform.isMobile ? 100 : kGameBottomCounterHeight * 3));
+      mediaSize.width,
+      mediaSize.height -
+          (Platform.isMobile ? 100 : kGameBottomCounterHeight * 3),
+    );
     _positions.clear();
     game.props.size.value = Point(size.width, size.height);
 
@@ -84,6 +86,20 @@ class _GameWidgetState extends State<GameWidget> {
                     props: game.props,
                     size: size,
                     tileSize: game.props.tileSize.value,
+                  ),
+                  ValueListenableBuilder(
+                    valueListenable: game.props.mosaicTilePainter,
+                    builder: (context, value, child) => Positioned.fill(
+                      child: Center(
+                        child: SizedBox(
+                          width: game.props.board.value.size.x * game.props.tileSize.value,
+                          height: game.props.board.value.size.y * game.props.tileSize.value,
+                          child: MosaicTileBoard(
+                            painter: game.props.mosaicTilePainter.value,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   Listener(
                     onPointerDown: _onPointerDown,
@@ -125,9 +141,9 @@ class _GameWidgetState extends State<GameWidget> {
                       child: IgnorePointer(
                         ignoring: !isShowingOverlay,
                         child: GestureDetector(
-                            onTap: () =>
-                                setState(() => isShowingOverlay = false),
-                            child: GameOverlayWidget(gameProps: game.props)),
+                          onTap: () => setState(() => isShowingOverlay = false),
+                          child: GameOverlayWidget(gameProps: game.props),
+                        ),
                       ),
                     ),
                   ),
@@ -172,12 +188,14 @@ class _GameWidgetState extends State<GameWidget> {
         },
         onExit: (event) {
           if (tileProps.isFocused.value) {
-            _delayedUnfocus =
-                Future.delayed(const Duration(milliseconds: 50), () {
-              if (tileProps.isFocused.value && _delayedUnfocus != null) {
-                tileProps.focusNode.unfocus();
-              }
-            });
+            _delayedUnfocus = Future.delayed(
+              const Duration(milliseconds: 50),
+              () {
+                if (tileProps.isFocused.value && _delayedUnfocus != null) {
+                  tileProps.focusNode.unfocus();
+                }
+              },
+            );
           }
         },
         child: ValueListenableBuilder<Puzzle?>(
@@ -247,7 +265,10 @@ class _GameWidgetState extends State<GameWidget> {
   }
 
   KeyEventResult _onTileKeyEvent(
-      FastKeyEvent event, SkwerTileProps tileProps, TileIndex tileIndex) {
+    FastKeyEvent event,
+    SkwerTileProps tileProps,
+    TileIndex tileIndex,
+  ) {
     if (event.type != FastKeyEventType.down) {
       return KeyEventResult.ignored;
     }

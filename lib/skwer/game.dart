@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/skwer/game_board.dart';
 import 'package:skwer/skwer/game_prefs.dart';
@@ -12,11 +13,7 @@ import 'package:skwer/tile/tile_index.dart';
 
 typedef SkwerTileAction = void Function(TileIndex target);
 
-enum GameState {
-  inProgress,
-  clear,
-  failed,
-}
+enum GameState { inProgress, clear, failed }
 
 class Game {
   final GameProps props;
@@ -50,6 +47,10 @@ class Game {
   void onBoardUpdated() {
     clearFocus(true);
     endPuzzle(false);
+    props.mosaicTilePainter.value = MosaicTilePainter(
+      5,
+      boardSize: props.board.value.size,
+    );
 
     if (!_hasInited) {
       _hasInited = true;
@@ -61,11 +62,7 @@ class Game {
     }
   }
 
-  void reset({
-    bool recreate = false,
-    int? skwer,
-    bool immediate = false,
-  }) {
+  void reset({bool recreate = false, int? skwer, bool immediate = false}) {
     if (skwer != null) {
       props.skwer.value = skwer;
     }
@@ -126,10 +123,7 @@ class Game {
     }
 
     final last = rotations.removeLast();
-    rotate(
-      GameRotation(index: last.index, delta: -last.delta),
-      false,
-    );
+    rotate(GameRotation(index: last.index, delta: -last.delta), false);
     props.rotationCounter.value += props.hasPuzzle ? last.delta : -1;
   }
 
@@ -256,11 +250,8 @@ class Game {
 
     _skwerAction(
       tileProps,
-      (target) => _rotateTile(
-        rotation,
-        target,
-        hasFailFix || rotation.delta == 1,
-      ),
+      (target) =>
+          _rotateTile(rotation, target, hasFailFix || rotation.delta == 1),
     );
     _checkEndGame(rotation.index);
   }
@@ -306,7 +297,8 @@ class Game {
     var t = 0;
     while (true) {
       t++;
-      final x = _clampAction(action, trigger.translate(-t, -t)) +
+      final x =
+          _clampAction(action, trigger.translate(-t, -t)) +
           _clampAction(action, trigger.translate(t, -t)) +
           _clampAction(action, trigger.translate(-t, t)) +
           _clampAction(action, trigger.translate(t, t));
@@ -327,11 +319,7 @@ class Game {
     return 1;
   }
 
-  void _rotateTile(
-    GameRotation rotation,
-    TileIndex target,
-    bool animateWave,
-  ) {
+  void _rotateTile(GameRotation rotation, TileIndex target, bool animateWave) {
     final state = props.skwerTiles[target]!.skwer;
     state.value = state.value.rotate(
       rotation.index,
@@ -360,19 +348,16 @@ class Game {
       });
     } else if (state == GameState.failed) {
       final counter = ++_resetPuzzleCounter;
-      Future.delayed(
-        const Duration(milliseconds: 3000),
-        () {
-          if (counter != _resetPuzzleCounter) {
-            return;
-          }
+      Future.delayed(const Duration(milliseconds: 3000), () {
+        if (counter != _resetPuzzleCounter) {
+          return;
+        }
 
-          _checkGameState();
-          if (state == GameState.failed) {
-            resetPuzzle();
-          }
-        },
-      );
+        _checkGameState();
+        if (state == GameState.failed) {
+          resetPuzzle();
+        }
+      });
     }
   }
 

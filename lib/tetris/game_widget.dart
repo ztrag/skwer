@@ -1,8 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:skwer/colors.dart';
 import 'package:skwer/menu/menu_background.dart';
+import 'package:skwer/mosaic/mosaic_tile_board.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/tetris/game.dart';
 import 'package:skwer/tetris/game_board.dart';
@@ -36,8 +37,9 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
   );
   late final Game game = Game(gameProps);
 
-  late final Animation<double> _boardSizeHintAnimation =
-      CurveTween(curve: Curves.ease).animate(gameProps.boardSizeHintController);
+  late final Animation<double> _boardSizeHintAnimation = CurveTween(
+    curve: Curves.ease,
+  ).animate(gameProps.boardSizeHintController);
 
   late FocusScopeNode _node;
   late Ticker _ticker;
@@ -156,8 +158,7 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                                           height: (numTiles.y + 0.5) * tileSize,
                                           child: ValueListenableBuilder(
                                             valueListenable: gameProps.level,
-                                            builder: (_, level, child) =>
-                                                Container(
+                                            builder: (_, level, child) => Container(
                                               decoration: BoxDecoration(
                                                 color: skBlack,
                                                 border: Border.all(
@@ -193,7 +194,10 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                                                   children: List.generate(
                                                     numTiles.x,
                                                     (x) => _buildTile(
-                                                        x, y, tileSize),
+                                                      x,
+                                                      y,
+                                                      tileSize,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -213,16 +217,39 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                                     game.props.isPaused.value =
                                         !game.props.isPaused.value;
                                   }),
-                                )
+                                ),
                               ],
                             ],
                           ),
                         ],
                       ),
                     if (!isTooSmall)
+                      ValueListenableBuilder(
+                        valueListenable: game.props.tilePainter,
+                        builder: (context, value, child) => Positioned.fill(
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const SizedBox(height: kTopPanelHeight),
+                                SizedBox(
+                                  width: (numTilesX * tileSize).toDouble(),
+                                  height: (numTilesY * tileSize).toDouble(),
+                                  child: MosaicTileBoard(
+                                    painter: game.props.tilePainter.value,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (!isTooSmall)
                       ListenableBuilder(
-                        listenable: Listenable.merge(
-                            [gameProps.isGameOver, gameProps.isPaused]),
+                        listenable: Listenable.merge([
+                          gameProps.isGameOver,
+                          gameProps.isPaused,
+                        ]),
                         builder: (_, __) => gameProps.isShowingOverlay
                             ? GameOverlayWidget(gameProps: gameProps)
                             : const SizedBox.shrink(),

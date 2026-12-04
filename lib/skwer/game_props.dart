@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/skwer/game_board.dart';
 import 'package:skwer/skwer/puzzle.dart';
 import 'package:skwer/tile/skwer_tile_props.dart';
@@ -16,6 +17,9 @@ class GameProps {
   final ValueNotifier<bool> isSolved = ValueNotifier(true);
   final ValueNotifier<int> rotationCounter = ValueNotifier(0);
   final ValueNotifier<bool> isShowingOverlay = ValueNotifier(false);
+  final ValueNotifier<MosaicTilePainter> mosaicTilePainter = ValueNotifier(
+    MosaicTilePainter(5, boardSize: const Point(0, 0)),
+  );
 
   final Map<TileIndex, SkwerTileProps> skwerTiles =
       <TileIndex, SkwerTileProps>{};

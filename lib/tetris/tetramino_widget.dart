@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:skwer/mosaic/mosaic_tile_board.dart';
+import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
-import 'package:skwer/tetris/game_tile.dart';
 import 'package:skwer/tetris/game_tile_props.dart';
 
 class TetraminoWidget extends StatelessWidget {
@@ -20,7 +23,6 @@ class TetraminoWidget extends StatelessWidget {
     int? minY;
     int? maxX;
     int? maxY;
-    final indices = positions.map((p) => TileIndex(p.x, p.y)).toSet();
     for (final position in positions) {
       if (minX == null || minX > position.x) {
         minX = position.x;
@@ -35,31 +37,28 @@ class TetraminoWidget extends StatelessWidget {
         maxY = position.y;
       }
     }
-    final tiles = <List<Widget>>[];
-    for (var y = minY!; y <= maxY!; y++) {
-      tiles.add(<Widget>[]);
-      for (var x = minX!; x <= maxX!; x++) {
-        final tileIndex = TileIndex(x, y);
-        final props = GameTileProps(tileIndex);
-        props.color.value = tetramino.color;
-        tiles.last.add(
-          SizedBox(
-            width: tileSize,
-            height: tileSize,
-            child: indices.contains(tileIndex)
-                ? GameTile(props: props)
-                : const SizedBox.shrink(),
-          ),
-        );
+    final indices = positions
+        .map((p) => TileIndex(p.x - minX!, p.y - minY!))
+        .toSet();
+    final painter = MosaicTilePainter(
+      3,
+      boardSize: Point(maxX! - minX! + 1, maxY! - minY! + 1),
+    );
+
+    final painterNotifier = ValueNotifier(painter);
+    for (var y = minY; y <= maxY; y++) {
+      for (var x = minX; x <= maxX; x++) {
+        final tileIndex = TileIndex(x - minX, y - minY);
+        final props = GameTileProps(tileIndex, painterNotifier);
+        props.color.value = indices.contains(tileIndex)
+            ? tetramino.color
+            : null;
       }
     }
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: tiles
-          .map(
-            (row) => Row(children: row.toList()),
-          )
-          .toList(),
+    return SizedBox(
+      width: tileSize * (maxX - minX + 1),
+      height: tileSize * (maxY - minY + 1),
+      child: MosaicTileBoard(painter: painter),
     );
   }
 }

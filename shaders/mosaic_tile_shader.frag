@@ -2,21 +2,26 @@
 
 #define PI 3.14159265359
 #define MAX_WAVES 3
-#define N 5
 
-uniform float u_seed;
+uniform float N;
 uniform vec2 u_size;
+uniform vec2 u_boardSize;
 uniform float u_density;
-uniform float u_brightness;
-uniform float u_modeT;
-uniform float u_flash;
 
-uniform vec3 u_wC_1;
-uniform vec3 u_wC_2;
-uniform vec3 u_wC_3;
-uniform vec4 u_wDT_1;
-uniform vec4 u_wDT_2;
-uniform vec4 u_wDT_3;
+uniform sampler2D u_state1;
+uniform sampler2D u_state2;
+uniform sampler2D u_waveColor1;
+uniform sampler2D u_waveColor2;
+uniform sampler2D u_waveColor3;
+uniform sampler2D u_waveState1;
+uniform sampler2D u_waveState2;
+uniform sampler2D u_waveState3;
+
+float u_seed;
+float u_scale;
+float u_brightness;
+float u_modeT;
+float u_flash;
 
 vec3 u_wC[MAX_WAVES];
 vec4 u_wDT[MAX_WAVES];
@@ -29,6 +34,10 @@ float rand (vec2 v) {
 
 float rand2(vec2 v) {
     return -0.5 + rand(v);
+}
+
+vec2 stableSign(vec2 x) {
+    return sign(x) * smoothstep(0.1, 0.5, abs(x));
 }
 
 mat2 rotate(float theta){
@@ -54,7 +63,7 @@ float quad(vec2 a, vec2 b, vec2 c, vec2 d, vec2 p, float w) {
 
 float tileWaveTime(vec2 p, vec4 wDT, float x) {
     float w = 0.5;// Inner tile period relative to wave period
-    vec2 delay = (step(0.5, - wDT.xy) + sign(wDT.xy) * p) * (1 / w - 1);
+    vec2 delay = (step(0.5, - wDT.xy) + stableSign(wDT.xy) * p) * (1 / w - 1);
     float t = x / w * 1.5 - delay.x - delay.y;
     return clamp(t, 0.0, 1.0);
 }
@@ -138,22 +147,44 @@ vec4 tiles(vec2 pos, vec2 size, float brightness, float flash) {
 void main() {
     vec2 p = FlutterFragCoord().xy / u_size;
 
-    u_wC[0] = u_wC_1;
-    u_wC[1] = u_wC_2;
-    u_wC[2] = u_wC_3;
+    vec4 state1 = texture(u_state1, p);
+    vec4 state2 = texture(u_state2, p);
+    vec4 wC_1 = texture(u_waveColor1, p);
+    vec4 wC_2 = texture(u_waveColor2, p);
+    vec4 wC_3 = texture(u_waveColor3, p);
+    vec4 wDT_1 = texture(u_waveState1, p);
+    vec4 wDT_2 = texture(u_waveState2, p);
+    vec4 wDT_3 = texture(u_waveState3, p);
 
-    u_wDT[0] = u_wDT_1;
-    u_wDT[1] = u_wDT_2;
-    u_wDT[2] = u_wDT_3;
+    u_scale = state1.x;
+    u_brightness = state1.y;
+    u_modeT = state1.z;
+    u_flash = state1.w;
+    ivec2 index = ivec2(state2.xy * 255.0);
+    u_seed = (index.x * 1000 + index.y + 1) * 0.001;
 
+    u_wC[0] = wC_1.xyz;
+    u_wC[1] = wC_2.xyz;
+    u_wC[2] = wC_3.xyz;
+
+    u_wDT[0] = vec4(vec2(2, 2) * wDT_1.xy - vec2(1, 1), wDT_1.z, wDT_1.w);
+    u_wDT[1] = vec4(vec2(2, 2) * wDT_2.xy - vec2(1, 1), wDT_2.z, wDT_2.w);
+    u_wDT[2] = vec4(vec2(2, 2) * wDT_3.xy - vec2(1, 1), wDT_3.z, wDT_3.w);
+
+    vec2 tileSize = vec2(1.0, 1.0) / u_boardSize;
+    vec2 tileOrigin = index * tileSize;
+    p = (p - tileOrigin) / tileSize;
     p -= 0.5;
+    p /= u_scale;
+    vec2 scaledP = p;
+
 
     // Rotate with mode
     p = p * (1 + 0.3 * u_modeT);
 
     // Warp with mode
     float l = length(p);
-    float w = (10 * pow(1-l, 1.0) * pow(l, 4.0) - 0.3)*0.8;
+    float w = (10 * pow(1-l, 1.0) * pow(l, 4.0) - 0.3) * 0.8;
     p *= (1.0 + u_modeT * w);
 
     // Mode light effect
@@ -163,5 +194,8 @@ void main() {
     // Central diamond highlight
     brightness *= (1-mode) + (mode) * (0.6 + 0.4 * (1.0 - step(0.5, max(abs(p.x), abs(p.y)) * u_modeT) * 1.0));
 
-    fragColor = tiles(fract(p + 0.5), u_size, brightness, u_flash);
+    vec4 tiled = tiles(fract(p + 0.5), u_size * tileSize, brightness, u_flash);
+    vec2 inBounds = step(0.0, scaledP + 0.5) * step(scaledP + 0.5, vec2(1.0));
+    float mask = inBounds.x * inBounds.y;
+    fragColor = tiled * mask;
 }

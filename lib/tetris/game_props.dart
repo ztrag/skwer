@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
+import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/tetris/game_prefs.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
 import 'package:skwer/tetris/game_tile_props.dart';
@@ -14,8 +15,9 @@ const kTopPanelHeight = 100.0;
 
 class GameProps {
   final ValueNotifier<Size> size = ValueNotifier(Size.zero);
-  final ValueNotifier<Point<int>> numTiles =
-      ValueNotifier(const Point<int>(0, 0));
+  final ValueNotifier<Point<int>> numTiles = ValueNotifier(
+    const Point<int>(0, 0),
+  );
   final Map<TileIndex, GameTileProps> tiles = <TileIndex, GameTileProps>{};
 
   final ValueNotifier<int> score = ValueNotifier(0);
@@ -23,9 +25,13 @@ class GameProps {
   final ValueNotifier<bool> isGameOver = ValueNotifier(false);
   final ValueNotifier<bool> isPaused = ValueNotifier(false);
 
-  final ValueNotifier<ValueChange<GameTetramino?>> tetramino =
-      ValueNotifier(ValueChange<GameTetramino?>(null, null));
+  final ValueNotifier<ValueChange<GameTetramino?>> tetramino = ValueNotifier(
+    ValueChange<GameTetramino?>(null, null),
+  );
   final ValueNotifier<Tetramino> nextTetramino = ValueNotifier(Tetramino.t);
+  late final ValueNotifier<MosaicTilePainter> tilePainter = ValueNotifier(
+    MosaicTilePainter(3, boardSize: numTiles.value),
+  );
 
   final AnimationController boardSizeHintController;
   final FastKeyFocusController keyFocusScopeController =
@@ -45,15 +51,15 @@ class GameProps {
     required this.boardSizeHintController,
   }) {
     numTiles.addListener(() {
-      tiles.removeWhere(
-        (key, _) => key.x >= numTilesX || key.y >= numTilesY,
-      );
+      tiles.removeWhere((key, _) => key.x >= numTilesX || key.y >= numTilesY);
       for (var x = 0; x < numTilesX; x++) {
         for (var y = 0; y < numTilesY; y++) {
           final tileIndex = TileIndex(x, y);
-          tiles[tileIndex] = tiles[tileIndex] ?? GameTileProps(tileIndex);
+          tiles[tileIndex] =
+              tiles[tileIndex] ?? GameTileProps(tileIndex, tilePainter);
         }
       }
+      tilePainter.value = MosaicTilePainter(4, boardSize: numTiles.value);
     });
   }
 

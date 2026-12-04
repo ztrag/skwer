@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skwer/colors.dart';
 import 'package:skwer/mosaic/color_wave.dart';
+import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/skwer/game_props.dart';
 import 'package:skwer/tile/skwer_tile_props.dart';
@@ -209,10 +210,10 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
   }
 
   void _prepare() {
-    if (!mounted) {
+    if (!mounted || Platform.isMobile) {
       return;
     }
-    widget.gameProps.mosaicTilePainter.value.prepare(
+    widget.gameProps.mosaicBoardPainter.value.prepare(
       index: widget.props.index,
       scale: 0.9 * geometricTileSize * focusTileSize * pressTileSize,
       waves: currentWaves,
@@ -263,6 +264,10 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
         return 0.95;
     }
     return 1;
+  }
+
+  double get density {
+    return MediaQuery.of(context).devicePixelRatio;
   }
 
   double get tileOpacity {
@@ -383,6 +388,9 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
 
 class _SkwerTilePaint extends CustomPainter {
   static final Paint focusPaint = Paint()..style = PaintingStyle.stroke;
+  final MosaicTilePainter? tilePainter = Platform.isMobile
+      ? MosaicTilePainter(5)
+      : null;
 
   final _SkwerTileState state;
 
@@ -413,6 +421,19 @@ class _SkwerTilePaint extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTRB(x, x, size.width - x, size.height - x),
         focusPaint,
+      );
+    }
+
+    if (tilePainter?.isLoaded ?? false) {
+      tilePainter!.paint(
+        canvas: canvas,
+        size: size,
+        density: state.density,
+        waves: state.currentWaves,
+        seed: (props.index.hashCode + 1) * 0.001,
+        brightness: state.brightness * state.tileOpacity * 0.9,
+        mode: animations[_mode].value,
+        flash: 1.0 - animations[_press].value,
       );
     }
 

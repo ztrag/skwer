@@ -88,16 +88,16 @@ class _GameWidgetState extends State<GameWidget> {
                     size: size,
                     tileSize: game.props.tileSize.value,
                   ),
-                  Positioned(
+                  if (!Platform.isMobile) Positioned(
                     left: ((mediaSize.width - boardSizeW) ~/ 2).toDouble(),
                     top: ((mediaSize.height - boardSizeH) ~/ 2).toDouble(),
                     child: ValueListenableBuilder(
-                      valueListenable: game.props.mosaicTilePainter,
+                      valueListenable: game.props.mosaicBoardPainter,
                       builder: (context, value, child) => SizedBox(
                         width: boardSizeW,
                         height: boardSizeH,
                         child: MosaicTileBoard(
-                          painter: game.props.mosaicTilePainter.value,
+                          painter: game.props.mosaicBoardPainter.value,
                         ),
                       ),
                     ),

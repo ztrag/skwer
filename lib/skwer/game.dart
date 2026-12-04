@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:skwer/mosaic/mosaic_tile_painter.dart';
+import 'package:skwer/mosaic/mosaic_board_painter.dart';
 import 'package:skwer/platform.dart';
 import 'package:skwer/skwer/game_board.dart';
 import 'package:skwer/skwer/game_prefs.dart';
@@ -47,7 +47,7 @@ class Game {
   void onBoardUpdated() {
     clearFocus(true);
     endPuzzle(false);
-    props.mosaicTilePainter.value = MosaicTilePainter(
+    props.mosaicBoardPainter.value = MosaicBoardPainter(
       5,
       boardSize: props.board.value.size,
     );

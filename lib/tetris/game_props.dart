@@ -2,7 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/animation.dart';
 import 'package:flutter/foundation.dart';
-import 'package:skwer/mosaic/mosaic_tile_painter.dart';
+import 'package:skwer/mosaic/mosaic_board_painter.dart';
+import 'package:skwer/platform.dart';
 import 'package:skwer/tetris/game_prefs.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
 import 'package:skwer/tetris/game_tile_props.dart';
@@ -29,8 +30,8 @@ class GameProps {
     ValueChange<GameTetramino?>(null, null),
   );
   final ValueNotifier<Tetramino> nextTetramino = ValueNotifier(Tetramino.t);
-  late final ValueNotifier<MosaicTilePainter> tilePainter = ValueNotifier(
-    MosaicTilePainter(3, boardSize: numTiles.value),
+  late final ValueNotifier<MosaicBoardPainter> boardPainter = ValueNotifier(
+    MosaicBoardPainter(3, boardSize: numTiles.value),
   );
 
   final AnimationController boardSizeHintController;
@@ -56,10 +57,14 @@ class GameProps {
         for (var y = 0; y < numTilesY; y++) {
           final tileIndex = TileIndex(x, y);
           tiles[tileIndex] =
-              tiles[tileIndex] ?? GameTileProps(tileIndex, tilePainter);
+              tiles[tileIndex] ??
+              GameTileProps(
+                tileIndex,
+                boardPainter: !Platform.isMobile ? boardPainter : null,
+              );
         }
       }
-      tilePainter.value = MosaicTilePainter(3, boardSize: numTiles.value);
+      boardPainter.value = MosaicBoardPainter(3, boardSize: numTiles.value);
     });
   }
 

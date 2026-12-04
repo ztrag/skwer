@@ -1,8 +1,8 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:skwer/mosaic/mosaic_board_painter.dart';
 import 'package:skwer/mosaic/mosaic_tile_board.dart';
-import 'package:skwer/mosaic/mosaic_tile_painter.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
 import 'package:skwer/tetris/game_tile_props.dart';
 
@@ -40,7 +40,7 @@ class TetraminoWidget extends StatelessWidget {
     final indices = positions
         .map((p) => TileIndex(p.x - minX!, p.y - minY!))
         .toSet();
-    final painter = MosaicTilePainter(
+    final painter = MosaicBoardPainter(
       3,
       boardSize: Point(maxX! - minX! + 1, maxY! - minY! + 1),
     );
@@ -49,7 +49,7 @@ class TetraminoWidget extends StatelessWidget {
     for (var y = minY; y <= maxY; y++) {
       for (var x = minX; x <= maxX; x++) {
         final tileIndex = TileIndex(x - minX, y - minY);
-        final props = GameTileProps(tileIndex, painterNotifier);
+        final props = GameTileProps(tileIndex, boardPainter: painterNotifier);
         props.color.value = indices.contains(tileIndex)
             ? tetramino.color
             : null;

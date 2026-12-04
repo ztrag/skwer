@@ -24,3 +24,4 @@ flutter:
         - asset: fonts/CourierPrime-Regular.ttf
   shaders:
     - shaders/mosaic_tile_shader.frag
+    - shaders/mosaic_board_shader.frag

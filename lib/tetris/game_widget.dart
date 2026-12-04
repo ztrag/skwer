@@ -213,9 +213,9 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                           ),
                         ],
                       ),
-                    if (!isTooSmall)
+                    if (!isTooSmall && !Platform.isMobile)
                       ValueListenableBuilder(
-                        valueListenable: game.props.tilePainter,
+                        valueListenable: game.props.boardPainter,
                         builder: (context, value, child) => Positioned(
                           left:
                               ((constraints.maxWidth -
@@ -235,7 +235,7 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                                 width: (numTilesX * tileSize).toDouble(),
                                 height: (numTilesY * tileSize).toDouble(),
                                 child: MosaicTileBoard(
-                                  painter: game.props.tilePainter.value,
+                                  painter: game.props.boardPainter.value,
                                 ),
                               ),
                             ],

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:skwer/mosaic/mosaic_tile_painter.dart';
+import 'package:skwer/mosaic/mosaic_board_painter.dart';
 
 class MosaicTileBoard extends StatelessWidget {
-  final MosaicTilePainter painter;
+  final MosaicBoardPainter painter;
 
   const MosaicTileBoard({super.key, required this.painter});
 

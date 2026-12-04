@@ -6,7 +6,6 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:skwer/mosaic/color_wave.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
-import 'package:skwer/util/debouncer.dart';
 import 'package:skwer/util/shader_cache.dart';
 
 class MosaicBoardPainter {
@@ -27,7 +26,6 @@ class MosaicBoardPainter {
 
   List<Image> _images = [];
 
-  final Debouncer _debouncer = Debouncer(delay: Duration.zero);
   bool _isLoadingImage = false;
   bool _reloadImage = false;
 
@@ -83,7 +81,7 @@ class MosaicBoardPainter {
           .round();
     }
 
-    _debouncer.run(_prepareImages);
+    _prepareImages();
   }
 
   void _prepareImages() async {

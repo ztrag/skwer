@@ -59,7 +59,7 @@ class GameProps {
               tiles[tileIndex] ?? GameTileProps(tileIndex, tilePainter);
         }
       }
-      tilePainter.value = MosaicTilePainter(4, boardSize: numTiles.value);
+      tilePainter.value = MosaicTilePainter(3, boardSize: numTiles.value);
     });
   }
 

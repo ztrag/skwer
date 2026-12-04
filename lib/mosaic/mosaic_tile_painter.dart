@@ -51,7 +51,12 @@ class MosaicTilePainter {
     double mode = 0.0,
     double flash = 0.0,
   }) {
+    if (index.x >= boardSize.x || index.y >= boardSize.y) {
+      return;
+    }
+
     final j = index.y * boardSize.x + index.x;
+
     _state1[j * 4 + 0] = (scale.clamp(0, 1) * 255).round();
     _state1[j * 4 + 1] = (brightness.clamp(0, 1) * 255).round();
     _state1[j * 4 + 2] = (mode.clamp(0, 1) * 255).round();

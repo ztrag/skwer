@@ -68,6 +68,8 @@ class _GameWidgetState extends State<GameWidget> {
     );
     _positions.clear();
     game.props.size.value = Point(size.width, size.height);
+    final boardSizeW = game.props.tileSize.value * game.props.numTilesX;
+    final boardSizeH = game.props.tileSize.value * game.props.numTilesY;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -80,23 +82,22 @@ class _GameWidgetState extends State<GameWidget> {
           children: [
             Expanded(
               child: Stack(
-                alignment: Alignment.center,
                 children: [
                   GameBackground(
                     props: game.props,
                     size: size,
                     tileSize: game.props.tileSize.value,
                   ),
-                  ValueListenableBuilder(
-                    valueListenable: game.props.mosaicTilePainter,
-                    builder: (context, value, child) => Positioned.fill(
-                      child: Center(
-                        child: SizedBox(
-                          width: game.props.board.value.size.x * game.props.tileSize.value,
-                          height: game.props.board.value.size.y * game.props.tileSize.value,
-                          child: MosaicTileBoard(
-                            painter: game.props.mosaicTilePainter.value,
-                          ),
+                  Positioned(
+                    left: ((mediaSize.width - boardSizeW) ~/ 2).toDouble(),
+                    top: ((mediaSize.height - boardSizeH) ~/ 2).toDouble(),
+                    child: ValueListenableBuilder(
+                      valueListenable: game.props.mosaicTilePainter,
+                      builder: (context, value, child) => SizedBox(
+                        width: boardSizeW,
+                        height: boardSizeH,
+                        child: MosaicTileBoard(
+                          painter: game.props.mosaicTilePainter.value,
                         ),
                       ),
                     ),

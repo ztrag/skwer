@@ -75,6 +75,7 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
   ];
   late final _SkwerTilePaint paint;
   final List<SkwerTileSkwer> skwerHistory = [];
+  late final Listenable _repaint = repaint();
 
   @override
   void initState() {
@@ -90,16 +91,7 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
     widget.props.isActive.addListener(onActive);
     widget.gameProps.isSolved.addListener(onSolved);
     widget.gameProps.skwer.addListener(onGameSkwerChanged);
-    repaint().addListener(() {
-      widget.gameProps.mosaicTilePainter.value.prepare(
-        index: widget.props.index,
-        scale: 0.9 * geometricTileSize * focusTileSize * pressTileSize,
-        waves: currentWaves,
-        brightness: brightness * tileOpacity * 0.9,
-        mode: animations[_mode].value,
-        flash: 1.0 - animations[_press].value,
-      );
-    });
+    _repaint.addListener(_prepare);
   }
 
   @override
@@ -114,6 +106,7 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
     for (final controller in animationControllers.values) {
       controller.dispose();
     }
+    _repaint.removeListener(_prepare);
     super.dispose();
   }
 
@@ -215,6 +208,20 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
     );
   }
 
+  void _prepare() {
+    if (!mounted) {
+      return;
+    }
+    widget.gameProps.mosaicTilePainter.value.prepare(
+      index: widget.props.index,
+      scale: 0.9 * geometricTileSize * focusTileSize * pressTileSize,
+      waves: currentWaves,
+      brightness: brightness * tileOpacity * 0.9,
+      mode: animations[_mode].value,
+      flash: 1.0 - animations[_press].value,
+    );
+  }
+
   Listenable repaint() {
     return Listenable.merge([
       widget.gameProps.skwer,
@@ -235,11 +242,11 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
 
     final z =
         (solved * active) * 1 +
-            (solved * (1 - active)) * 0.7 +
-            ((1 - solved) * active * puzzle) * 1.0 +
-            ((1 - solved) * active * (1 - puzzle)) * 0.6 +
-            ((1 - solved) * (1 - active) * puzzle) * 0.75 +
-            ((1 - solved) * (1 - active) * (1 - puzzle)) * 0.2;
+        (solved * (1 - active)) * 0.7 +
+        ((1 - solved) * active * puzzle) * 1.0 +
+        ((1 - solved) * active * (1 - puzzle)) * 0.6 +
+        ((1 - solved) * (1 - active) * puzzle) * 0.75 +
+        ((1 - solved) * (1 - active) * (1 - puzzle)) * 0.2;
     final y = z * (1 - highlight * puzzle) + 1.05 * highlight * puzzle;
     return y * (1 - focus) + 1.4 * focus;
   }
@@ -286,18 +293,18 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
     final xPuzzle = gameProps.hasPuzzle && props.isActive.value ? 0.95 : 0.8;
     final xDist =
         0.3 *
-            xNumTiles *
-            numTiles /
-            (props.isActive.value && gameProps.hasPuzzle
-                ? 0.1
-                : cartesianDistFromCenter);
+        xNumTiles *
+        numTiles /
+        (props.isActive.value && gameProps.hasPuzzle
+            ? 0.1
+            : cartesianDistFromCenter);
     final x = xPuzzle * min(1.0, pow(xDist, 0.7));
     return pow(x, 1.1).toDouble();
   }
 
   double get focusTileSize =>
       animations[_focus].value * (Platform.isMobile ? 0.9 : 1.05) +
-          (1 - animations[_focus].value) * 1;
+      (1 - animations[_focus].value) * 1;
 
   double get pressTileSize =>
       animations[_press].value * 1 + (1 - animations[_press].value) * 0.9;
@@ -326,8 +333,8 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
         if (!isFailed) {
           animation +=
               0.5 *
-                  (now.difference(skwerHistory.last.time).inMilliseconds /
-                      kColorWaveAnimationDuration.inMilliseconds);
+              (now.difference(skwerHistory.last.time).inMilliseconds /
+                  kColorWaveAnimationDuration.inMilliseconds);
           animation = min(1, animation);
         }
       }
@@ -335,11 +342,11 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
       waves.add(
         ColorWave(
           color:
-          skTileColors[((props.skwer.value.skwer == gameProps.skwer.value &&
-              gameProps.isSolved.value)
-              ? props.skwer.value.skwer
-              : skwer.skwer) %
-              3],
+              skTileColors[((props.skwer.value.skwer == gameProps.skwer.value &&
+                          gameProps.isSolved.value)
+                      ? props.skwer.value.skwer
+                      : skwer.skwer) %
+                  3],
           animation: animation,
           rotate: skwer.animateWave,
           direction: getWaveDirectionFromTrigger(skwer.trigger),
@@ -383,7 +390,11 @@ class _SkwerTilePaint extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = 0.9 * state.geometricTileSize * state.focusTileSize * state.pressTileSize;
+    final x =
+        0.9 *
+        state.geometricTileSize *
+        state.focusTileSize *
+        state.pressTileSize;
     canvas.translate(size.width * (1 - x) / 2, size.height * (1 - x) / 2);
     size = Size(size.width * x, size.height * x);
 

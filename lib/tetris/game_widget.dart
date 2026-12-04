@@ -90,7 +90,7 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
 
           return ValueListenableBuilder(
             valueListenable: game.props.prefs.boardSize,
-            builder: (_, boardSize, __) {
+            builder: (_, _, _) {
               final board = GameBoard.fromProps(gameProps);
               final isTooSmall = board.isTooSmall;
 
@@ -109,7 +109,6 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                 onKeyEvent: game.onKeyEvent,
                 controller: gameProps.keyFocusScopeController,
                 child: Stack(
-                  alignment: Alignment.center,
                   children: [
                     ValueListenableBuilder(
                       valueListenable: gameProps.level,
@@ -118,15 +117,6 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                         color: level.gradientColor,
                       ),
                     ),
-                    if (isTooSmall)
-                      const Padding(
-                        padding: EdgeInsets.all(4.0),
-                        child: Text(
-                          'too small',
-                          style: TextStyle(color: skRed),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
                     if (!isTooSmall)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -226,21 +216,25 @@ class _GameWidgetState extends State<GameWidget> with TickerProviderStateMixin {
                     if (!isTooSmall)
                       ValueListenableBuilder(
                         valueListenable: game.props.tilePainter,
-                        builder: (context, value, child) => Positioned.fill(
-                          child: Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(height: kTopPanelHeight),
-                                SizedBox(
-                                  width: (numTilesX * tileSize).toDouble(),
-                                  height: (numTilesY * tileSize).toDouble(),
-                                  child: MosaicTileBoard(
-                                    painter: game.props.tilePainter.value,
-                                  ),
+                        builder: (context, value, child) => Positioned(
+                          left:
+                              ((size.width - (numTilesX - 0.5) * tileSize) ~/ 2)
+                                  .toDouble(),
+                          top:
+                              ((size.height - (numTilesY - 0.5) * tileSize) ~/
+                                      2)
+                                  .toDouble(),
+                          child: Column(
+                            children: [
+                              const SizedBox(height: kTopPanelHeight),
+                              SizedBox(
+                                width: (numTilesX * tileSize).toDouble(),
+                                height: (numTilesY * tileSize).toDouble(),
+                                child: MosaicTileBoard(
+                                  painter: game.props.tilePainter.value,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

@@ -241,11 +241,17 @@ class _SkwerTileState extends State<SkwerTile> with TickerProviderStateMixin {
     final highlight = animations[_highlight].value;
     final focus = animations[_focus].value;
 
+    final skwer = props.skwer.value.skwer % 3;
+    final lumCorrection = skwer == 0
+        ? 0.85
+        : skwer == 1
+        ? 0.7
+        : 1.0;
     final z =
         (solved * active) * 1 +
         (solved * (1 - active)) * 0.7 +
         ((1 - solved) * active * puzzle) * 1.0 +
-        ((1 - solved) * active * (1 - puzzle)) * 0.6 +
+        ((1 - solved) * active * (1 - puzzle)) * 0.6 * lumCorrection +
         ((1 - solved) * (1 - active) * puzzle) * 0.75 +
         ((1 - solved) * (1 - active) * (1 - puzzle)) * 0.2;
     final y = z * (1 - highlight * puzzle) + 1.05 * highlight * puzzle;

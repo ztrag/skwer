@@ -261,6 +261,9 @@ class _GameWidgetState extends State<GameWidget> {
     } else if (event.logicalKey == LogicalKeyboardKey.backspace) {
       game.undoLastRotation();
       return KeyEventResult.handled;
+    } else if (event.logicalKey == LogicalKeyboardKey.add) {
+      game.addToPuzzle();
+      return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }

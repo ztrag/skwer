@@ -4,13 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:skwer/colors.dart';
 
-const kGameCounterRowTileSize = 10.0;
+const kGameCounterRowTileSize = 9.0;
 const kGameCounterSquareNumTiles = 7;
 
-enum GameCounterPainterStyle {
-  square,
-  row,
-}
+enum GameCounterPainterStyle { square, row }
 
 class GameCounterPainter extends CustomPainter {
   final GameCounterPainterStyle style;
@@ -45,7 +42,8 @@ class GameCounterPainter extends CustomPainter {
       for (var i = 0; i < numTilesX; i++) {
         final countDiv = --count ~/ (numTilesX * numTilesY);
         final countSkwer = count >= 0 ? (countDiv + (isSquare ? 1 : 0)) : 0;
-        final c = color?.value ??
+        final c =
+            color?.value ??
             skTileColors[((skwer?.value ?? 0) + countSkwer) % 3];
         final d1 = _d1(random);
         _paint.color = d1 > 1
@@ -55,17 +53,13 @@ class GameCounterPainter extends CustomPainter {
         final dx = i + 0.5 - numTilesX / 2;
         final dy = j + 0.5 - numTilesY / 2;
         final dist = 1.0 * pow(dx * dx + dy * dy, 0.45);
-        final squareSize = (tileSize - 2 * space) *
+        final squareSize =
+            (tileSize - 2 * space) *
             (isSquare ? min(1, kGameCounterSquareNumTiles / 4 / dist) : 0.6);
-        final left = i * tileSize + (tileSize - squareSize) / 2;
+        final left = i * tileSize + (tileSize - squareSize) / 2 + (i ~/ 5 * 5);
         final top = j * tileSize + (tileSize - squareSize) / 2;
         canvas.drawRect(
-          Rect.fromLTRB(
-            left,
-            top,
-            left + squareSize,
-            top + squareSize,
-          ),
+          Rect.fromLTRB(left, top, left + squareSize, top + squareSize),
           _paint,
         );
       }

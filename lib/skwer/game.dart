@@ -388,10 +388,13 @@ class Game {
 
   GameBoard _getBoard() {
     final tileSize = props.tileSize.value;
-    final zoneSizePref = prefs.zoneSize!;
+    final zoneSizePref = prefs.zoneSize;
     final size = props.size.value;
     final x = ((size.x - tileSize * 0.2) / tileSize).floor();
     final y = ((size.y - tileSize * 0.2) / tileSize).floor();
-    return GameBoard.forTargetZone(Point(max(x, 0), max(0, y)), zoneSizePref);
+    return GameBoard.forTargetZone(
+      Point(max(x, 0), max(0, y)),
+      zoneSizePref ?? Point(x, y),
+    );
   }
 }

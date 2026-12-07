@@ -24,12 +24,13 @@ const kDesktopZoneSizes = [
   Point(5, 3),
   Point(5, 4),
   Point(5, 5),
+  null,
 ];
 
 class GamePrefs {
   static const int defaultPuzzleSize = 6;
   static const int defaultMobileBoardLevel = 3;
-  static const int defaultDesktopZoneLevel = 9;
+  static const int defaultDesktopZoneLevel = 10;
 
   final ValueNotifier<int> _puzzleSize = ValueNotifier(defaultPuzzleSize);
 

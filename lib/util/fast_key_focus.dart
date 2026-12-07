@@ -59,9 +59,9 @@ class FastKeyFocusController {
     State state,
     FastKeyEventCallback onKeyEvent,
   ) async {
-    await Future.delayed(const Duration(milliseconds: 200));
+    await Future.delayed(const Duration(milliseconds: 150));
     while (true) {
-      await Future.delayed(const Duration(milliseconds: 50));
+      await Future.delayed(const Duration(milliseconds: 16));
       if (!state.mounted) {
         return;
       }

@@ -220,7 +220,7 @@ class _GameWidgetState extends State<GameWidget> {
 
   KeyEventResult _onTopKeyEvent(FastKeyEvent event) {
     final move = MoveArrows.getDir(event);
-    if (move != null) {
+    if (move != null && !game.props.isShowingOverlay.value) {
       final current = game.props.current.value;
       final board = game.props.board.value;
       var next = current;

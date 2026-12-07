@@ -159,6 +159,10 @@ class Game {
   }
 
   void focus(TileIndex index, bool hasFocus) {
+    if (hasFocus) {
+      props.current.value = index;
+    }
+
     final tileProps = props.skwerTiles[index]!;
     tileProps.isFocused.value = hasFocus;
 

@@ -9,6 +9,7 @@ import 'package:skwer/tile/tile_index.dart';
 import 'package:skwer/util/fast_key_focus.dart';
 
 class GameProps {
+  final ValueNotifier<TileIndex> current = ValueNotifier(const TileIndex(0,0));
   final ValueNotifier<int> skwer = ValueNotifier(0);
   final ValueNotifier<Point<double>> size = ValueNotifier(const Point(0, 0));
   final ValueNotifier<double> tileSize = ValueNotifier(0);

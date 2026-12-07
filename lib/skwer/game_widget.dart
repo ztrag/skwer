@@ -16,6 +16,7 @@ import 'package:skwer/tile/skwer_tile.dart';
 import 'package:skwer/tile/skwer_tile_props.dart';
 import 'package:skwer/tile/tile_index.dart';
 import 'package:skwer/util/fast_key_focus.dart';
+import 'package:skwer/util/move_arrows.dart';
 
 final _kDigits = [
   LogicalKeyboardKey.digit1,
@@ -88,20 +89,21 @@ class _GameWidgetState extends State<GameWidget> {
                     size: size,
                     tileSize: game.props.tileSize.value,
                   ),
-                  if (!Platform.isMobile) Positioned(
-                    left: ((mediaSize.width - boardSizeW) ~/ 2).toDouble(),
-                    top: ((mediaSize.height - boardSizeH) ~/ 2).toDouble(),
-                    child: ValueListenableBuilder(
-                      valueListenable: game.props.mosaicBoardPainter,
-                      builder: (context, value, child) => SizedBox(
-                        width: boardSizeW,
-                        height: boardSizeH,
-                        child: MosaicTileBoard(
-                          painter: game.props.mosaicBoardPainter.value,
+                  if (!Platform.isMobile)
+                    Positioned(
+                      left: ((mediaSize.width - boardSizeW) ~/ 2).toDouble(),
+                      top: ((mediaSize.height - boardSizeH) ~/ 2).toDouble(),
+                      child: ValueListenableBuilder(
+                        valueListenable: game.props.mosaicBoardPainter,
+                        builder: (context, value, child) => SizedBox(
+                          width: boardSizeW,
+                          height: boardSizeH,
+                          child: MosaicTileBoard(
+                            painter: game.props.mosaicBoardPainter.value,
+                          ),
                         ),
                       ),
                     ),
-                  ),
                   Listener(
                     onPointerDown: _onPointerDown,
                     onPointerMove: _onPointerMove,
@@ -217,6 +219,36 @@ class _GameWidgetState extends State<GameWidget> {
   }
 
   KeyEventResult _onTopKeyEvent(FastKeyEvent event) {
+    final move = MoveArrows.getDir(event);
+    if (move != null) {
+      final current = game.props.current.value;
+      final board = game.props.board.value;
+      var next = current;
+      while (true) {
+        next = TileIndex((next.x + move.x), (next.y + move.y));
+        if (next.x < 0 ||
+            next.y < 0 ||
+            next.x >= board.size.x ||
+            next.y >= board.size.y) {
+          break;
+        }
+
+        final tile = game.props.skwerTiles[next];
+        if (!(tile?.isActive.value ?? true)) {
+          break;
+        }
+
+        if (tile?.isActive.value ?? false) {
+          if (!tile!.focusNode.hasFocus) {
+            _delayedUnfocus = null;
+            tile.focusNode.requestFocus();
+          }
+          break;
+        }
+      }
+      return KeyEventResult.handled;
+    }
+
     if (event.type != FastKeyEventType.down) {
       return KeyEventResult.ignored;
     }

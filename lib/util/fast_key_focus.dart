@@ -49,7 +49,7 @@ class FastKeyFocusController {
       );
       return result;
     } else if (event is KeyRepeatEvent) {
-      return KeyEventResult.ignored;
+      return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;
   }
@@ -61,7 +61,7 @@ class FastKeyFocusController {
   ) async {
     await Future.delayed(const Duration(milliseconds: 150));
     while (true) {
-      await Future.delayed(const Duration(milliseconds: 16));
+      await Future.delayed(const Duration(milliseconds: 33));
       if (!state.mounted) {
         return;
       }

@@ -223,29 +223,37 @@ class _GameWidgetState extends State<GameWidget> {
     if (move != null && !game.props.isShowingOverlay.value) {
       final current = game.props.current.value;
       final board = game.props.board.value;
-      var next = current;
-      while (true) {
-        next = TileIndex((next.x + move.x), (next.y + move.y));
-        if (next.x < 0 ||
-            next.y < 0 ||
-            next.x >= board.size.x ||
-            next.y >= board.size.y) {
-          break;
-        }
-
-        final tile = game.props.skwerTiles[next];
-        if (!(tile?.isActive.value ?? true)) {
-          break;
-        }
-
-        if (tile?.isActive.value ?? false) {
-          if (!tile!.focusNode.hasFocus) {
-            _delayedUnfocus = null;
-            tile.focusNode.requestFocus();
+      if (current.x >= board.size.x ||
+          current.y >= board.size.y ||
+          !game.props.skwerTiles[current]!.isActive.value) {
+        for (var i = 0; i < game.props.numTilesX; i++) {
+          for (var j = 0; j < game.props.numTilesY; j++) {
+            final tile = game.props.skwerTiles[TileIndex(i, j)]!;
+            if (tile.isActive.value) {
+              _delayedUnfocus = null;
+              tile.focusNode.requestFocus();
+              return KeyEventResult.handled;
+            }
           }
-          break;
         }
       }
+
+      final next = TileIndex((current.x + move.x), (current.y + move.y));
+      if (next.x < 0 ||
+          next.y < 0 ||
+          next.x >= board.size.x ||
+          next.y >= board.size.y) {
+        return KeyEventResult.handled;
+      }
+
+      final tile = game.props.skwerTiles[next];
+      if (tile?.isActive.value ?? false) {
+        if (!tile!.focusNode.hasFocus) {
+          _delayedUnfocus = null;
+          tile.focusNode.requestFocus();
+        }
+      }
+
       return KeyEventResult.handled;
     }
 

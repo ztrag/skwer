@@ -1,12 +1,12 @@
 import 'package:skwer/tetris/game_tetramino.dart';
 
 class PuzzleAnalysis {
-  final Map<_Move, int> _moves = {};
+  final Map<Move, int> moves = {};
   final List<int> remaining = [0, 0, 0];
 
   void onPuzzleSet(TileIndex tileIndex, int skwer) {
-    _moves[_Move(tileIndex, skwer)] =
-        (_moves[_Move(tileIndex, skwer)] ?? 0) + 1;
+    moves[Move(tileIndex, skwer)] =
+        (moves[Move(tileIndex, skwer)] ?? 0) + 1;
     remaining[skwer]++;
   }
 
@@ -19,10 +19,10 @@ class PuzzleAnalysis {
   }
 
   void _toggleMoveState(TileIndex tileIndex, int skwer, [bool isUndo = false]) {
-    final move = _moves[_Move(tileIndex, skwer)];
+    final move = moves[Move(tileIndex, skwer)];
     if (move != null) {
       final next = move + (isUndo ? 1 : -1);
-      _moves[_Move(tileIndex, skwer)] = next;
+      moves[Move(tileIndex, skwer)] = next;
       if (next >= 0 && !isUndo) {
         remaining[skwer]--;
       } else if (next > 0 && isUndo) {
@@ -32,21 +32,21 @@ class PuzzleAnalysis {
   }
 
   void reset() {
-    _moves.clear();
+    moves.clear();
     remaining.clear();
     remaining.addAll([0, 0, 0]);
   }
 }
 
-class _Move {
+class Move {
   final TileIndex tileIndex;
   final int skwer;
 
-  _Move(this.tileIndex, this.skwer);
+  Move(this.tileIndex, this.skwer);
 
   @override
   bool operator ==(Object other) {
-    return other is _Move &&
+    return other is Move &&
         tileIndex == other.tileIndex &&
         other.skwer == skwer;
   }

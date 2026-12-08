@@ -367,6 +367,33 @@ class Game {
           resetPuzzle();
         }
       });
+    } else {
+      _maybeSuperFocus();
+    }
+  }
+
+  void _maybeSuperFocus() {
+    final analysis = props.puzzleAnalysis.value;
+    final remaining = analysis!.remaining;
+    final skwer = props.skwer.value;
+    if (remaining[(skwer + 1) % 3] != 0 || remaining[(skwer + 2) % 3] != 0) {
+      return;
+    }
+
+    SkwerTileProps? target;
+    for (final move in analysis.moves.entries) {
+      if (move.value > 0) {
+        var skwerTileProps = props.skwerTiles[move.key.tileIndex];
+        if (skwerTileProps!.skwer.value.skwer != skwer) {
+          return;
+        }
+        target = skwerTileProps;
+      }
+    }
+
+    if (target != null) {
+      props.current.value = target.index;
+      target.focusNode.requestFocus();
     }
   }
 

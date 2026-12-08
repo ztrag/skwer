@@ -404,7 +404,6 @@ class Game {
 
   void _checkGameState() {
     state = _getGameState();
-    print('${props.puzzleAnalysis.value?.remaining}');
   }
 
   GameState _getGameState() {

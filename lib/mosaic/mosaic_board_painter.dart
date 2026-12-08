@@ -1,9 +1,8 @@
-import 'dart:async';
 import 'dart:math';
-import 'dart:ui' as ui;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_gpu/gpu.dart' as gpu;
 import 'package:skwer/mosaic/color_wave.dart';
 import 'package:skwer/tetris/game_tetramino.dart';
 import 'package:skwer/util/shader_cache.dart';
@@ -23,11 +22,17 @@ class MosaicBoardPainter {
     3,
     (_) => Uint8List(boardSize.x * boardSize.y * 4),
   );
-
-  List<Image> _images = [];
-
-  bool _isLoadingImage = false;
-  bool _reloadImage = false;
+  late final List<gpu.Texture> _textures = List.generate(
+    8,
+    (i) => gpu.gpuContext.createTexture(
+      gpu.StorageMode.hostVisible,
+      boardSize.x,
+      boardSize.y,
+      format: gpu.PixelFormat.r8g8b8a8UNormInt,
+      enableRenderTargetUsage: false,
+      enableShaderReadUsage: true,
+    ),
+  );
 
   FragmentShader? _shader;
 
@@ -81,47 +86,7 @@ class MosaicBoardPainter {
           .round();
     }
 
-    _prepareImages();
-  }
-
-  void _prepareImages() async {
-    if (_isLoadingImage) {
-      _reloadImage = true;
-      return;
-    }
-
-    _isLoadingImage = true;
-
-    final updated = await Future.wait([
-      _prepareImage(_state1),
-      _prepareImage(_state2),
-      ..._waveColor.map((w) => _prepareImage(w)),
-      ..._waveState.map((w) => _prepareImage(w)),
-    ]);
-    for (final image in _images) {
-      image.dispose();
-    }
-    _images = updated;
-
-    final reload = _reloadImage;
-    _reloadImage = false;
-    _isLoadingImage = false;
     notifier.value++;
-    if (reload) {
-      _prepareImages();
-    }
-  }
-
-  Future<Image> _prepareImage(Uint8List bytes) {
-    final completer = Completer<Image>();
-    ui.decodeImageFromPixels(
-      bytes,
-      boardSize.x,
-      boardSize.y,
-      PixelFormat.rgba8888,
-      (image) => completer.complete(image),
-    );
-    return completer.future;
   }
 
   void paint({
@@ -129,7 +94,7 @@ class MosaicBoardPainter {
     required Size size,
     required double density,
   }) {
-    if (!isLoaded || _images.isEmpty) {
+    if (!isLoaded) {
       return;
     }
     int i = 0;
@@ -141,9 +106,17 @@ class MosaicBoardPainter {
     shader.setFloat(i++, boardSize.y.toDouble());
     shader.setFloat(i++, density);
 
+    _textures[0].overwrite(ByteData.sublistView(_state1));
+    _textures[1].overwrite(ByteData.sublistView(_state2));
+    _textures[2].overwrite(ByteData.sublistView(_waveColor[0]));
+    _textures[3].overwrite(ByteData.sublistView(_waveColor[1]));
+    _textures[4].overwrite(ByteData.sublistView(_waveColor[2]));
+    _textures[5].overwrite(ByteData.sublistView(_waveState[0]));
+    _textures[6].overwrite(ByteData.sublistView(_waveState[1]));
+    _textures[7].overwrite(ByteData.sublistView(_waveState[2]));
     i = 0;
-    for (final image in _images) {
-      shader.setImageSampler(i++, image);
+    for (final texture in _textures) {
+      shader.setImageSampler(i++, texture.asImage());
     }
 
     canvas.drawRect(

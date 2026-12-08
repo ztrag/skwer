@@ -324,6 +324,10 @@ class _GameWidgetState extends State<GameWidget> {
     if (event.logicalKey == LogicalKeyboardKey.space ||
         event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.shiftRight) {
+      game.props.puzzleAnalysis.value?.onUserMove(
+        tileIndex,
+        tileProps.skwer.value.skwer % 3,
+      );
       game.rotate(GameRotation(index: tileIndex, delta: 1));
       return KeyEventResult.handled;
     }
@@ -365,6 +369,10 @@ class _GameWidgetState extends State<GameWidget> {
     }
 
     if (tile.value.isActive.value) {
+      game.props.puzzleAnalysis.value?.onUserMove(
+        tile.value.index,
+        tile.value.skwer.value.skwer % 3,
+      );
       game.rotate(GameRotation(index: tile.value.index, delta: 1));
     }
   }

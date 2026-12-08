@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:skwer/mosaic/mosaic_board_painter.dart';
 import 'package:skwer/skwer/game_board.dart';
 import 'package:skwer/skwer/puzzle.dart';
+import 'package:skwer/skwer/puzzle_analysis.dart';
 import 'package:skwer/tile/skwer_tile_props.dart';
 import 'package:skwer/tile/tile_index.dart';
 import 'package:skwer/util/fast_key_focus.dart';
@@ -15,6 +16,7 @@ class GameProps {
   final ValueNotifier<double> tileSize = ValueNotifier(0);
   final ValueNotifier<GameBoard> board = ValueNotifier(GameBoard.empty());
   final ValueNotifier<Puzzle?> puzzle = ValueNotifier(null);
+  final ValueNotifier<PuzzleAnalysis?> puzzleAnalysis = ValueNotifier(null);
   final ValueNotifier<bool> isSolved = ValueNotifier(true);
   final ValueNotifier<int> rotationCounter = ValueNotifier(0);
   final ValueNotifier<bool> isShowingOverlay = ValueNotifier(false);

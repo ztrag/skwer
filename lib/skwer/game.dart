@@ -7,6 +7,7 @@ import 'package:skwer/skwer/game_prefs.dart';
 import 'package:skwer/skwer/game_props.dart';
 import 'package:skwer/skwer/game_rotation.dart';
 import 'package:skwer/skwer/puzzle.dart';
+import 'package:skwer/skwer/puzzle_analysis.dart';
 import 'package:skwer/tile/skwer_tile_props.dart';
 import 'package:skwer/tile/skwer_tile_skwer.dart';
 import 'package:skwer/tile/tile_index.dart';
@@ -62,7 +63,7 @@ class Game {
     }
   }
 
-  void reset({bool recreate = false, int? skwer, bool immediate = false}) {
+  void reset({int? skwer, bool immediate = false}) {
     if (skwer != null) {
       props.skwer.value = skwer;
     }
@@ -84,14 +85,9 @@ class Game {
         }
       }
     }
-    if (recreate) {
-      for (final rotation in rotations) {
-        rotate(rotation, false);
-      }
-    } else {
-      props.rotationCounter.value = 0;
-      rotations.clear();
-    }
+
+    props.rotationCounter.value = 0;
+    rotations.clear();
   }
 
   void startPuzzle(int size) {
@@ -100,6 +96,7 @@ class Game {
         reset(immediate: true);
       }
       props.puzzle.value = Puzzle(props.board.value.zone, size);
+      props.puzzleAnalysis.value = PuzzleAnalysis();
       if (resetPuzzle()) {
         continue;
       }
@@ -109,6 +106,7 @@ class Game {
 
   void addToPuzzle() {
     props.puzzle.value = Puzzle.add(props.puzzle.value!);
+    props.puzzleAnalysis.value = PuzzleAnalysis();
     resetPuzzle();
   }
 
@@ -123,6 +121,10 @@ class Game {
     }
 
     final last = rotations.removeLast();
+    props.puzzleAnalysis.value!.onUndoUserMove(
+      last.index,
+      props.skwerTiles[last.index]!.skwer.value.skwer % 3,
+    );
     rotate(GameRotation(index: last.index, delta: -last.delta), false);
     props.rotationCounter.value += props.hasPuzzle ? last.delta : -1;
   }
@@ -134,6 +136,7 @@ class Game {
 
     state = GameState.inProgress;
     reset(skwer: props.skwer.value);
+    props.puzzleAnalysis.value?.reset();
 
     var hasSkwerCycle = false;
     final map = <TileIndex, Map<int, int>>{};
@@ -144,6 +147,7 @@ class Game {
       if (map[rotation.index]![skwer]! > 2) {
         hasSkwerCycle = true;
       }
+      props.puzzleAnalysis.value!.onPuzzleSet(rotation.index, skwer);
       rotate(rotation);
     }
 
@@ -152,6 +156,7 @@ class Game {
 
   void endPuzzle([bool shouldReset = true]) {
     props.puzzle.value = null;
+    props.puzzleAnalysis.value = null;
     props.isSolved.value = true;
     if (shouldReset) {
       reset(skwer: props.skwer.value);
@@ -372,6 +377,7 @@ class Game {
 
   void _checkGameState() {
     state = _getGameState();
+    print('${props.puzzleAnalysis.value?.remaining}');
   }
 
   GameState _getGameState() {
